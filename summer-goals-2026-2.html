@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 Зуны Зорилго</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0A0E1A;
+    --card: #131829;
+    --card2: #1A2035;
+    --cyan: #00D4FF;
+    --gold: #FFB347;
+    --purple: #9B7FFF;
+    --green: #3DFF9A;
+    --red: #FF6B6B;
+    --text: #E8EEFF;
+    --muted: #4A5580;
+    --border: #1E2845;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 10%, rgba(0,212,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 25%, rgba(255,179,71,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 75%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 80%, rgba(0,212,255,0.3) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 15% 55%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 85%, rgba(155,127,255,0.4) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 60px 24px 40px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(36px, 7vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, #fff 30%, var(--cyan) 70%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    margin-bottom: 40px;
+  }
+
+  /* 70 DAY RING */
+  .ring-wrapper {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .ring-container {
+    position: relative;
+    width: 140px;
+    height: 140px;
+  }
+
+  .ring-container svg {
+    transform: rotate(-90deg);
+  }
+
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+  .ring-progress {
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke: url(#ringGrad);
+    stroke-dasharray: 377;
+    stroke-dashoffset: 377;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-days {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .ring-unit {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .day-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .day-input-row label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .day-input-row input {
+    width: 60px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .day-input-row input:focus { border-color: var(--cyan); }
+
+  /* OVERALL PROGRESS BAR */
+  .overall-progress {
+    position: relative;
+    z-index: 1;
+    max-width: 520px;
+    margin: 0 auto 48px;
+    padding: 0 24px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .progress-bar-bg {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    transition: width 1s ease;
+    width: 0%;
+  }
+
+  /* QUOTE */
+  .quote-banner {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto 56px;
+    padding: 0 24px;
+    text-align: center;
+  }
+
+  .quote-banner blockquote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(14px, 2.5vw, 17px);
+    font-weight: 500;
+    line-height: 1.7;
+    color: var(--muted);
+    border-left: 3px solid var(--gold);
+    padding-left: 20px;
+    text-align: left;
+  }
+
+  /* GRID */
+  .grid-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: border-color 0.25s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent, var(--cyan));
+    opacity: 0.7;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .card:hover {
+    border-color: rgba(255,255,255,0.1);
+    transform: translateY(-2px);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    background: var(--accent-bg, rgba(0,212,255,0.1));
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: var(--text);
+  }
+
+  .card-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 300;
+  }
+
+  .card-pct {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent, var(--cyan));
+    line-height: 1;
+  }
+
+  .card-mini-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+
+  .card-mini-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent, var(--cyan));
+    transition: width 1s ease;
+    width: 0%;
+  }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+    user-select: none;
+  }
+
+  .checklist li:hover { background: rgba(255,255,255,0.03); border-color: var(--border); }
+  .checklist li.done { opacity: 0.5; }
+
+  .check-box {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--muted);
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+    position: relative;
+  }
+
+  .check-box svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .checklist li.done .check-box {
+    background: var(--accent, var(--cyan));
+    border-color: var(--accent, var(--cyan));
+  }
+
+  .checklist li.done .check-box svg { opacity: 1; transform: scale(1); }
+
+  .check-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+
+  .checklist li.done .check-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  /* WIDE CARD */
+  .card-wide { grid-column: 1 / -1; }
+
+  @media (max-width: 680px) {
+    .card-wide { grid-column: 1; }
+    .hero h1 { letter-spacing: -1px; }
+  }
+
+  /* FOOTER */
+  .footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 24px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* SAVE NOTICE */
+  .save-notice {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--card2);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  .save-notice.show { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">2026 · Зун · 70 хоног</p>
+  <h1>Зуны Зорилго</h1>
+  <p class="hero-sub">Өдөр бүр бага багаар урагшилж, илүү хүчтэй болно.</p>
+
+  <div class="ring-wrapper">
+    <div class="ring-container">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00D4FF"/>
+            <stop offset="100%" stop-color="#9B7FFF"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="70" cy="70" r="60"/>
+        <circle class="ring-progress" id="dayRing" cx="70" cy="70" r="60"/>
+      </svg>
+      <div class="ring-label">
+        <span class="ring-days" id="dayDisplay">0</span>
+        <span class="ring-unit">хоног</span>
+      </div>
+    </div>
+    <div class="day-input-row">
+      <label for="dayCount">Өнөөдрийн хоног:</label>
+      <input type="number" id="dayCount" min="0" max="70" value="0" placeholder="0"/>
+    </div>
+  </div>
+</section>
+
+<!-- OVERALL PROGRESS -->
+<div class="overall-progress">
+  <div class="progress-header">
+    <span>Нийт ахиц</span>
+    <span id="overallPct">0%</span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="overallBar"></div>
+  </div>
+</div>
+
+<!-- QUOTE -->
+<div class="quote-banner">
+  <blockquote>"Энэ зун миний ирээдүйн суурийг тавих 70 хоног. Өдөр бүр бага багаар урагшилснаар би илүү мэдлэгтэй, илүү хүчтэй, илүү бэлтгэлтэй хүн болно."</blockquote>
+</div>
+
+<!-- CARDS GRID -->
+<div class="grid-wrapper" id="cardGrid">
+
+  <!-- 1. ЭЕШ — АНГЛИ -->
+  <div class="card" style="--accent:#00D4FF;--accent-bg:rgba(0,212,255,0.08)">
+    <div class="card-header">
+      <div class="card-title-row">
+        <div class="card-icon">📚</div>
+        <div>
+          <div class="card-title">ЭЕШ — Англи хэл</div>
+          <div class="card-subtitle">ЭЕШ-д өндөр оноо авах</div>
+        </div>
+      </div>
+      <div class="card-pct" data-pct-id="cat0">0%</div>
+    </div>
+    <div class="card-mini-bar"><div class="card-mini-bar-fill" data-bar-id="cat0"></div></div>
+    <ul class="checklist" data-cat="0">
+      <li data-idx="0"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">300 шинэ үг цээжлэх</span></li>
+      <li data-idx="1"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">15 чухал дүрмийг бүрэн ойлгох</span></li>
+      <li data-idx="2"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">ЭЕШ-ийн бүх материал ажиллаж дуусгах</span></li>
+      <li data-idx="3"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Өдөр бүр дор хаяж 1 цаг ажиллах</span></li>
+      <li data-idx="4"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">7 хоног бүр сорилын тест өгөх</span></li>
+    </ul>
+  </div>
+
+  <!-- 2. ЭЕШ — МАТЕМ -->
+  <div class="card" style="--accent:#9B7FFF;--accent-bg:rgba(155,127,255,0.08)">
+    <div class="card-header">
+      <div class="card-title-row">
+        <div class="card-icon">🔢</div>
+        <div>
+          <div class="card-title">ЭЕШ — Математик</div>
+          <div class="card-subtitle">Суурь бататгаж, бодлого эзэмших</div>
+        </div>
+      </div>
+      <div class="card-pct" data-pct-id="cat1">0%</div>
+    </div>
+    <div class="card-mini-bar"><div class="card-mini-bar-fill" data-bar-id="cat1"></div></div>
+    <ul class="checklist" data-cat="1">
+      <li data-idx="0"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">6-р ангиас суурь ойлголтуудаа сэргээх</span></li>
+      <li data-idx="1"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Алгебр, геометрийн мэдлэгээ сайжруулах</span></li>
+      <li data-idx="2"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Хамгийн түгээмэл 5 төрлийн бодлого бодох</span></li>
+      <li data-idx="3"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Өдөр бүр бодлого бодох дадал</span></li>
+      <li data-idx="4"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">7 хоног бүр ахицын шалгалт авах</span></li>
+    </ul>
+  </div>
+
+  <!-- 3. ЗОХИОЛ -->
+  <div class="card" style="--accent:#FFB347;--accent-bg:rgba(255,179,71,0.08)">
+    <div class="card-header">
+      <div class="card-title-row">
+        <div class="card-icon">✍️</div>
+        <div>
+          <div class="card-title">Зохиол Бичих</div>
+          <div class="card-subtitle">Өөрийн бүтээлүүдийг урагшлуулах</div>
+        </div>
+      </div>
+      <div class="card-pct" data-pct-id="cat2">0%</div>
+    </div>
+    <div class="card-mini-bar"><div class="card-mini-bar-fill" data-bar-id="cat2"></div></div>
+    <ul class="checklist" data-cat="2">
+      <li data-idx="0"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">WW2 Alternative History Novel — эхлүүлэх</span></li>
+      <li data-idx="1"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">OMG MV санаатай зохиол бичих</span></li>
+      <li data-idx="2"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Хүн Чоно зохиол төлөвлөх</span></li>
+      <li data-idx="3"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Асрагчдын зохиол дүр, ертөнц гаргах</span></li>
+      <li data-idx="4"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Дор хаяж 1 зохиолын эхний ноорог дуусгах</span></li>
+    </ul>
+  </div>
+
+  <!-- 4. НОМ -->
+  <div class="card" style="--accent:#3DFF9A;--accent-bg:rgba(61,255,154,0.08)">
+    <div class="card-header">
+      <div class="card-title-row">
+        <div class="card-icon">📖</div>
+        <div>
+          <div class="card-title">Ном Унших</div>
+          <div class="card-subtitle">Сэтгэхүй, мэдлэгээ тэлэх</div>
+        </div>
+      </div>
+      <div class="card-pct" data-pct-id="cat3">0%</div>
+    </div>
+    <div class="card-mini-bar"><div class="card-mini-bar-fill" data-bar-id="cat3"></div></div>
+    <ul class="checklist" data-cat="3">
+      <li data-idx="0"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Нийт 5 ном уншиж дуусгах</span></li>
+      <li data-idx="1"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Ном бүрээс гол санаагаа тэмдэглэх</span></li>
+      <li data-idx="2"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Мэдлэгээ зохиол болон амьдралдаа ашиглах</span></li>
+    </ul>
+  </div>
+
+  <!-- 5. AI + CODING -->
+  <div class="card" style="--accent:#00D4FF;--accent-bg:rgba(0,212,255,0.08)">
+    <div class="card-header">
+      <div class="card-title-row">
+        <div class="card-icon">🤖</div>
+        <div>
+          <div class="card-title">AI & Coding</div>
+          <div class="card-subtitle">Мэргэжлийн суурь тавих</div>
+        </div>
+      </div>
+      <div class="card-pct" data-pct-id="cat4">0%</div>
+    </div>
+    <div class="card-mini-bar"><div class="card-mini-bar-fill" data-bar-id="cat4"></div></div>
+    <ul class="checklist" data-cat="4">
+      <li data-idx="0"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">AI-ийн талаар гүнзгий суралцах</span></li>
+      <li data-idx="1"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Шинэ хэрэгслүүд ашиглаж сурах</span></li>
+      <li data-idx="2"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">AI ашиглан бүтээлч төсөл хийх</span></li>
+      <li data-idx="3"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Нэг програмчлалын хэл сонгон суралцах</span></li>
+      <li data-idx="4"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Өдөр бүр код бичих дадал хийх</span></li>
+      <li data-idx="5"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">10 хуруугаар хурдан шивж сурах</span></li>
+    </ul>
+  </div>
+
+  <!-- 6. WEBSITE -->
+  <div class="card" style="--accent:#FF6B6B;--accent-bg:rgba(255,107,107,0.08)">
+    <div class="card-header">
+      <div class="card-title-row">
+        <div class="card-icon">🌐</div>
+        <div>
+          <div class="card-title">Website Dev</div>
+          <div class="card-subtitle">Portfolio болон шинэ төслүүд</div>
+        </div>
+      </div>
+      <div class="card-pct" data-pct-id="cat5">0%</div>
+    </div>
+    <div class="card-mini-bar"><div class="card-mini-bar-fill" data-bar-id="cat5"></div></div>
+    <ul class="checklist" data-cat="5">
+      <li data-idx="0"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Шинэ вэбсайт бүтээх</span></li>
+      <li data-idx="1"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Portfolio-оо сайжруулах</span></li>
+      <li data-idx="2"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Хүмүүст хэрэгтэй шинэ төслүүд гаргах</span></li>
+    </ul>
+  </div>
+
+  <!-- 7. ИХ СУРГУУЛЬ -->
+  <div class="card" style="--accent:#9B7FFF;--accent-bg:rgba(155,127,255,0.08)">
+    <div class="card-header">
+      <div class="card-title-row">
+        <div class="card-icon">🎓</div>
+        <div>
+          <div class="card-title">Их Сургууль</div>
+          <div class="card-subtitle">Ирээдүйн мэргэжил, чиглэл</div>
+        </div>
+      </div>
+      <div class="card-pct" data-pct-id="cat6">0%</div>
+    </div>
+    <div class="card-mini-bar"><div class="card-mini-bar-fill" data-bar-id="cat6"></div></div>
+    <ul class="checklist" data-cat="6">
+      <li data-idx="0"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">AI Engineer / Software Developer судлах</span></li>
+      <li data-idx="1"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Монгол болон гадаадын их сургуулиуд харьцуулах</span></li>
+      <li data-idx="2"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">2+2 болон 3+1 хөтөлбөрүүдийн мэдээлэл цуглуулах</span></li>
+      <li data-idx="3"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Хос диплом боломжуудыг судлах</span></li>
+      <li data-idx="4"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Элсэлтийн шаардлагуудыг тэмдэглэх</span></li>
+    </ul>
+  </div>
+
+  <!-- 8. WORKOUT -->
+  <div class="card" style="--accent:#3DFF9A;--accent-bg:rgba(61,255,154,0.08)">
+    <div class="card-header">
+      <div class="card-title-row">
+        <div class="card-icon">💪</div>
+        <div>
+          <div class="card-title">Биеийн Хөгжил</div>
+          <div class="card-subtitle">Эрүүл, хүчтэй бие бялдар</div>
+        </div>
+      </div>
+      <div class="card-pct" data-pct-id="cat7">0%</div>
+    </div>
+    <div class="card-mini-bar"><div class="card-mini-bar-fill" data-bar-id="cat7"></div></div>
+    <ul class="checklist" data-cat="7">
+      <li data-idx="0"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Цээжний булчин хөгжүүлэх</span></li>
+      <li data-idx="1"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Хэвлийн булчин хөгжүүлэх</span></li>
+      <li data-idx="2"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Нуруу, далны хүч сайжруулах</span></li>
+      <li data-idx="3"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Гарын хүчийг нэмэгдүүлэх</span></li>
+      <li data-idx="4"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Нэг дор 150 суниаж чаддаг болох</span></li>
+    </ul>
+  </div>
+
+  <!-- 9. BOXING -->
+  <div class="card" style="--accent:#FF6B6B;--accent-bg:rgba(255,107,107,0.08)">
+    <div class="card-header">
+      <div class="card-title-row">
+        <div class="card-icon">🥊</div>
+        <div>
+          <div class="card-title">Boxing</div>
+          <div class="card-subtitle">Ур чадвараа ахиулах</div>
+        </div>
+      </div>
+      <div class="card-pct" data-pct-id="cat8">0%</div>
+    </div>
+    <div class="card-mini-bar"><div class="card-mini-bar-fill" data-bar-id="cat8"></div></div>
+    <ul class="checklist" data-cat="8">
+      <li data-idx="0"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Суурь техникээ сайжруулах</span></li>
+      <li data-idx="1"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Хурд, тэсвэрээ нэмэгдүүлэх</span></li>
+      <li data-idx="2"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Хөдөлгөөн, хамгаалалтаа хөгжүүлэх</span></li>
+      <li data-idx="3"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Тогтмол бэлтгэл хийх</span></li>
+    </ul>
+  </div>
+
+  <!-- 10. СЭТГЭЛ -->
+  <div class="card" style="--accent:#FFB347;--accent-bg:rgba(255,179,71,0.08)">
+    <div class="card-header">
+      <div class="card-title-row">
+        <div class="card-icon">🧘</div>
+        <div>
+          <div class="card-title">Сэтгэл Санаа</div>
+          <div class="card-subtitle">Өөрийгөө ойлгож, тайван байх</div>
+        </div>
+      </div>
+      <div class="card-pct" data-pct-id="cat9">0%</div>
+    </div>
+    <div class="card-mini-bar"><div class="card-mini-bar-fill" data-bar-id="cat9"></div></div>
+    <ul class="checklist" data-cat="9">
+      <li data-idx="0"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Ирээдүйн талаарх бодлуудаа тэмдэглэж байх</span></li>
+      <li data-idx="1"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Хэт их ачаалал авахгүй байх</span></li>
+      <li data-idx="2"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Амралт болон хөгжлөө тэнцвэржүүлэх</span></li>
+      <li data-idx="3"><span class="check-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="check-text">Өөртөө итгэх итгэлээ хадгалах</span></li>
+    </ul>
+  </div>
+
+</div>
+
+<footer class="footer">2026 · Зуны Зорилго · 70 хоног · Ахиц хадгалагдана</footer>
+<div class="save-notice" id="saveNotice">✓ Хадгалагдлаа</div>
+
+<script>
+  const STORAGE_KEY = 'summer2026';
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+  }
+
+  function saveState(state) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const n = document.getElementById('saveNotice');
+    n.classList.add('show');
+    setTimeout(() => n.classList.remove('show'), 1500);
+  }
+
+  let state = loadState();
+
+  // Init checklist items
+  document.querySelectorAll('.checklist').forEach(list => {
+    const cat = list.dataset.cat;
+    if (!state[cat]) state[cat] = {};
+    list.querySelectorAll('li').forEach(li => {
+      const idx = li.dataset.idx;
+      if (state[cat][idx]) li.classList.add('done');
+      li.addEventListener('click', () => {
+        li.classList.toggle('done');
+        state[cat][idx] = li.classList.contains('done');
+        saveState(state);
+        updateCard(cat);
+        updateOverall();
+      });
+    });
+    updateCard(cat);
+  });
+
+  function updateCard(cat) {
+    const list = document.querySelector(`.checklist[data-cat="${cat}"]`);
+    const items = list.querySelectorAll('li');
+    const done = [...items].filter(i => i.classList.contains('done')).length;
+    const pct = Math.round((done / items.length) * 100);
+    const pctEl = document.querySelector(`[data-pct-id="cat${cat}"]`);
+    const barEl = document.querySelector(`[data-bar-id="cat${cat}"]`);
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (barEl) barEl.style.width = pct + '%';
+  }
+
+  function updateOverall() {
+    const allItems = document.querySelectorAll('.checklist li');
+    const done = [...allItems].filter(i => i.classList.contains('done')).length;
+    const pct = Math.round((done / allItems.length) * 100);
+    document.getElementById('overallPct').textContent = pct + '%';
+    document.getElementById('overallBar').style.width = pct + '%';
+  }
+
+  // Day ring
+  const dayInput = document.getElementById('dayCount');
+  const dayDisplay = document.getElementById('dayDisplay');
+  const ring = document.getElementById('dayRing');
+  const circumference = 2 * Math.PI * 60; // ~377
+
+  function updateRing(val) {
+    const v = Math.max(0, Math.min(70, parseInt(val) || 0));
+    dayDisplay.textContent = v;
+    const offset = circumference - (v / 70) * circumference;
+    ring.style.strokeDashoffset = offset;
+    state._day = v;
+    saveState(state);
+  }
+
+  if (state._day !== undefined) {
+    dayInput.value = state._day;
+    updateRing(state._day);
+  }
+
+  dayInput.addEventListener('input', e => updateRing(e.target.value));
+
+  // Initial renders
+  updateOverall();
+
+  // Animate bars on load
+  setTimeout(() => {
+    document.querySelectorAll('.checklist').forEach(list => updateCard(list.dataset.cat));
+    updateOverall();
+  }, 100);
+</script>
+</body>
+</html>
